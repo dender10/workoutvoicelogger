@@ -1,0 +1,8 @@
+python-telegram-bot==22.6
+fastapi
+uvicorn[standard]
+jinja2
+httpx
+openai
+asyncpg
+python-dotenv

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Journal{% endblock %}
+{% block content %}
+<section class="card filter-card">
+  <form method="get" class="filters-row">
+    <label>
+      Mood
+      <select name="mood">
+        <option value="" {% if not filters.mood %}selected{% endif %}>Any</option>
+        <option value="positive" {% if filters.mood == "positive" %}selected{% endif %}>Positive</option>
+        <option value="neutral" {% if filters.mood == "neutral" %}selected{% endif %}>Neutral</option>
+        <option value="negative" {% if filters.mood == "negative" %}selected{% endif %}>Negative</option>
+      </select>
+    </label>
+    <label>
+      From
+      <input type="date" name="start_date" value="{{ filters.start_date }}">
+    </label>
+    <label>
+      To
+      <input type="date" name="end_date" value="{{ filters.end_date }}">
+    </label>
+    <button type="submit" class="btn">Apply</button>
+    <a href="/journal/{{ user_id }}" class="btn btn-muted">Reset</a>
+  </form>
+</section>
+
+{% if entries %}
+  <section class="stack-grid">
+    {% for entry in entries %}
+      <article class="card journal-entry">
+        <header class="entry-header">
+          <div>
+            <h2>{{ entry.session_date }}</h2>
+            <p class="entry-meta">
+              {% if entry.created_at %}
+                {{ entry.created_at.strftime("%H:%M") }}
+              {% endif %}
+            </p>
+          </div>
+          <div class="badge-row">
+            {% if entry.overall_mood %}
+              <span class="badge mood-{{ entry.overall_mood }}">{{ entry.overall_mood }}</span>
+            {% endif %}
+            {% if entry.energy_level %}
+              <span class="badge">{{ entry.energy_level }}</span>
+            {% endif %}
+            {% if entry.difficulty %}
+              <span class="badge">{{ entry.difficulty }}</span>
+            {% endif %}
+          </div>
+        </header>
+
+        {% if entry.pain_notes %}
+          <p class="note-pain">Pain: {{ entry.pain_notes }}</p>
+        {% endif %}
+        {% if entry.personal_notes %}
+          <p class="note-text">{{ entry.personal_notes }}</p>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </section>
+{% else %}
+  <section class="card">
+    <p class="empty-text">No journal entries for the selected filters.</p>
+  </section>
+{% endif %}
+{% endblock %}

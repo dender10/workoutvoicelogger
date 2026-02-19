@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="summary-grid">
+  <article class="card">
+    <h2>Total Workouts</h2>
+    <p>{{ summary.total_workouts }}</p>
+  </article>
+  <article class="card">
+    <h2>Total Exercises</h2>
+    <p>{{ summary.total_exercises }}</p>
+  </article>
+  <article class="card">
+    <h2>Current Streak</h2>
+    <p>{{ summary.current_streak_days }} days</p>
+  </article>
+</section>
+
+<section class="card">
+  <h2>Volume Over Time</h2>
+  <canvas id="volumeChart" aria-label="Volume over time chart"></canvas>
+</section>
+
+<section class="summary-grid">
+  <article class="card">
+    <h2>Top Exercises</h2>
+    {% if exercise_counts %}
+      <ul class="simple-list">
+        {% for row in exercise_counts %}
+          <li>{{ row.name }} <span>{{ row.count }}</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty-text">No exercises logged yet.</p>
+    {% endif %}
+  </article>
+  <article class="card">
+    <h2>Rep PRs</h2>
+    {% if rep_prs %}
+      <ul class="simple-list">
+        {% for row in rep_prs %}
+          <li>{{ row.name }} <span>{{ row.best_total_reps }} reps</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty-text">No PR data yet.</p>
+    {% endif %}
+  </article>
+</section>
+
+<script>
+  const payload = JSON.parse({{ chart_payload_json|tojson }});
+  const chartCtx = document.getElementById("volumeChart");
+  new Chart(chartCtx, {
+    type: "line",
+    data: {
+      labels: payload.labels,
+      datasets: [{
+        label: "Volume",
+        data: payload.values,
+        borderColor: "#1a5fb4",
+        backgroundColor: "rgba(26, 95, 180, 0.15)",
+        tension: 0.3,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true
+    }
+  });
+</script>
+{% endblock %}
